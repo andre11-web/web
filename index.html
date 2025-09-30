@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Mi Plataforma - Login</title>
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <main class="container">
+    <div class="card auth">
+      <h1>Plataforma Escolar</h1>
+      <h3>Iniciar sesión</h3>
+      <label>Usuario<input id="login-username" placeholder="usuario"></label>
+      <label>Contraseña<input id="login-password" type="password" placeholder="contraseña"></label>
+      <div class="actions">
+        <button id="btnLogin">Entrar</button>
+        <a class="link" href="register.html">Crear cuenta</a>
+      </div>
+      <div id="login-msg" class="small"></div>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+  <script>
+    document.getElementById('btnLogin').onclick = async () => {
+      const u = document.getElementById('login-username').value.trim();
+      const p = document.getElementById('login-password').value;
+      if(!u || !p) return showMsg('login-msg','Usuario y contraseña');
+      const data = new URLSearchParams({ username: u, password: p });
+      const res = await fetch('api/auth.php?action=login', { method:'POST', body: data });
+      const j = await res.json();
+      if (j.status === 'ok') {
+        localStorage.setItem('edu_user', JSON.stringify(j.user));
+        if (j.user.role === 'profesor') location = 'profesor.html';
+        else location = 'estudiante.html';
+      } else showMsg('login-msg', j.message || 'Error');
+    };
+  </script>
+</body>
+</html>

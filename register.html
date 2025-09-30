@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Crear cuenta</title>
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <main class="container">
+    <div class="card auth">
+      <h2>Crear cuenta</h2>
+      <label>Usuario<input id="reg-username" placeholder="usuario"></label>
+      <label>Contraseña<input id="reg-password" type="password"></label>
+      <label>Rol
+        <select id="reg-role">
+          <option value="estudiante">Estudiante</option>
+          <option value="profesor">Profesor</option>
+        </select>
+      </label>
+      <div class="actions">
+        <button id="btnRegister">Registrar</button>
+        <a class="link" href="index.html">Volver al login</a>
+      </div>
+      <div id="reg-msg" class="small"></div>
+    </div>
+  </main>
+
+<script>
+document.getElementById('btnRegister').onclick = async () => {
+  const username = document.getElementById('reg-username').value.trim();
+  const password = document.getElementById('reg-password').value;
+  const role = document.getElementById('reg-role').value;
+  if(!username||!password) return showMsg('reg-msg','Rellena usuario y contraseña');
+  const data = new URLSearchParams({ username, password, role });
+  const res = await fetch('api/auth.php?action=register', { method:'POST', body: data });
+  const j = await res.json();
+  showMsg('reg-msg', j.message || (j.status==='ok' ? 'Registrado' : 'Error'));
+  if (j.status === 'ok') setTimeout(()=>location='index.html',800);
+};
+</script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Profesor</title><link rel="stylesheet" href="estilos.css"></head>
+<body>
+  <header class="header"><h1>Panel Profesor</h1><div><button id="logout">Cerrar sesión</button></div></header>
+  <main class="container grid">
+    <section class="card">
+      <h3>Subir clase / material</h3>
+      <label>Título<input id="class-title"></label>
+      <label>Descripción<textarea id="class-content"></textarea></label>
+      <label>Archivo<input id="class-file" type="file"></label>
+      <div class="actions"><button id="btnUploadClass">Subir</button></div>
+      <div id="class-msg" class="small"></div>
+    </section>
+
+    <aside class="card">
+      <h3>Clases publicadas</h3>
+      <div id="classes-list" class="list"></div>
+    </aside>
+  </main>
+
+<script src="app.js"></script>
+<script>
+const user = JSON.parse(localStorage.getItem('edu_user')||'null');
+if(!user || user.role!=='profesor') { alert('Acceso denegado'); location='index.html'; }
+document.getElementById('logout').onclick = ()=>{ localStorage.removeItem('edu_user'); location='index.html'; };
+
+async function loadClasses(){
+  const res = await fetch('api/clases.php?action=list');
+  const arr = await res.json();
+  document.getElementById('classes-list').innerHTML = arr.map(c=>`<div class="item"><b>${escapeHtml(c.title)}</b><div>${escapeHtml(c.content||'')}</div>${c.filename?`<div><a href="${c.filename}" download>Descargar</a></div>`:''}</div>`).join('');
+}
+document.getElementById('btnUploadClass').onclick = async ()=>{
+  const fd = new FormData();
+  fd.append('title', document.getElementById('class-title').value.trim());
+  fd.append('content', document.getElementById('class-content').value.trim());
+  fd.append('author_id', user.id);
+  const f = document.getElementById('class-file').files[0]; if(f) fd.append('file', f);
+  const res = await fetch('api/clases.php?action=add', { method:'POST', body: fd });
+  const j = await res.json();
+  showMsg('class-msg', j.message || (j.status==='ok'?'Subido':'Error'));
+  loadClasses();
+};
+
+loadClasses();
+</script>
+</body>
+</html>

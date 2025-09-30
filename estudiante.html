@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Estudiante</title><link rel="stylesheet" href="estilos.css"></head>
+<body>
+  <header class="header"><h1>Panel Estudiante</h1><div><button id="logout">Cerrar sesión</button></div></header>
+  <main class="container grid">
+    <section class="card">
+      <h3>Clases</h3>
+      <div id="classes-list" class="list"></div>
+    </section>
+
+    <aside class="card">
+      <h3>Tareas</h3>
+      <div id="tasks-list" class="list"></div>
+    </aside>
+  </main>
+
+<script src="app.js"></script>
+<script>
+const user = JSON.parse(localStorage.getItem('edu_user')||'null');
+if(!user || user.role!=='estudiante') { alert('Acceso denegado'); location='index.html'; }
+document.getElementById('logout').onclick = ()=>{ localStorage.removeItem('edu_user'); location='index.html'; };
+
+async function loadAll(){
+  const r1 = await fetch('api/clases.php?action=list'); const classes = await r1.json();
+  document.getElementById('classes-list').innerHTML = classes.map(c=>`<div class="item"><b>${escapeHtml(c.title)}</b><div>${escapeHtml(c.content||'')}</div>${c.filename?`<div><a href="${c.filename}" download>Descargar</a></div>`:''}</div>`).join('');
+
+  const r2 = await fetch('api/tareas.php?action=list'); const tasks = await r2.json();
+  document.getElementById('tasks-list').innerHTML = tasks.map(t=>`<div class="item"><b>${escapeHtml(t.title)}</b><div>${escapeHtml(t.description||'')}</div><div class="small">Entrega: ${t.due_date||'--'}</div><div class="actions"><button onclick="submit(${t.id})">Entregar</button></div></div>`).join('');
+}
+
+window.submit = async (taskId) => {
+  const text = prompt('Escribe tu entrega o pega un enlace:');
+  if(!text) return;
+  const fd = new FormData(); fd.append('task_id', taskId); fd.append('student_id', user.id); fd.append('content', text);
+  const res = await fetch('api/tareas.php?action=submit', { method:'POST', body: fd });
+  const j = await res.json();
+  alert(j.status==='ok' ? 'Entregado' : j.message || 'Error');
+};
+
+loadAll();
+</script>
+</body>
+</html>
